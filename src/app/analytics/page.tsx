@@ -10,8 +10,9 @@ export default function AnalyticsPage() {
   const byCbs = [...active].sort((a, b) => b.cbs - a.cbs);
   const byAbsence = [...active].sort((a, b) => a.attendanceRate - b.attendanceRate);
   const byWins = [...active].sort((a, b) => b.wins - a.wins);
-  const trend = (p: Player) => p.eloHistory[p.eloHistory.length - 1].elo2v2 - p.eloHistory[0].elo2v2;
-  const improving = [...active].sort((a, b) => trend(b) - trend(a)).slice(0, 4);
+  const trend = (p: Player) =>
+    p.eloHistory.length < 2 ? 0 : p.eloHistory[p.eloHistory.length - 1].elo2v2 - p.eloHistory[0].elo2v2;
+  const improving = [...active].sort((a, b) => trend(b) - trend(a)).slice(0, 4).filter((p) => trend(p) > 0);
   const declining = [...active].sort((a, b) => trend(a) - trend(b)).slice(0, 3).filter((p) => trend(p) < 30);
 
   return (
@@ -78,6 +79,11 @@ export default function AnalyticsPage() {
           <SectionTitle>
             <span className="flex items-center gap-2"><TrendingUp size={14} className="text-success" /> Quem está evoluindo</span>
           </SectionTitle>
+          {improving.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-8 text-center text-sm text-faint">
+              Sem dados de evolução ainda — o ranking aparece conforme o histórico semanal for registrado.
+            </p>
+          )}
           <ul className="space-y-2.5">
             {improving.map((p) => (
               <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-success/15 bg-success/5 p-2.5">

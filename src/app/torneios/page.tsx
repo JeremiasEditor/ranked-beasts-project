@@ -22,6 +22,13 @@ export default function TournamentsPage() {
         }
       />
 
+      {tournaments.length === 0 && (
+        <Card>
+          <p className="py-10 text-center text-sm text-faint">
+            Nenhum torneio registrado — clique em &quot;Registrar torneio&quot; quando o clã se inscrever em um campeonato.
+          </p>
+        </Card>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         {tournaments.map((t) => {
           const meta = STATUS[t.status];

@@ -83,8 +83,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <BrandMark />
         <div className="flex-1 overflow-y-auto py-2">{nav}</div>
         <div className="border-t border-white/5 p-4 text-xs text-faint">
-          <p className="font-semibold text-muted">Temporada 7 · Semana 8</p>
-          <p className="mt-0.5">Ranked Beasts · Coliseu BR</p>
+          <p className="font-semibold text-muted">Ranked Beasts</p>
+          <p className="mt-0.5">Coliseu Manager</p>
         </div>
       </aside>
 
@@ -123,10 +123,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-bg" />}
           </Link>
           <div className="flex items-center gap-2 rounded-2xl border border-white/5 bg-surface/80 py-1 pl-1 pr-3">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold">A</div>
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold">RB</div>
             <div className="hidden text-xs md:block">
-              <p className="font-semibold leading-tight">Ayuto</p>
-              <p className="text-faint leading-tight">Líder</p>
+              <p className="font-semibold leading-tight">Líder</p>
+              <p className="text-faint leading-tight">Ranked Beasts</p>
             </div>
           </div>
         </header>

@@ -18,10 +18,11 @@ const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Jul
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export default function CalendarPage() {
+  const now = new Date();
   const [view, setView] = useState<"mensal" | "semanal">("mensal");
-  const [month, setMonth] = useState(6); // julho (0-based)
-  const year = 2026;
-  const today = "2026-07-19";
+  const [month, setMonth] = useState(now.getMonth());
+  const [year, setYear] = useState(now.getFullYear());
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   const first = new Date(year, month, 1);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -34,8 +35,21 @@ export default function CalendarPage() {
   const iso = (d: number) => `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const eventsOf = (d: number) => calendarEvents.filter((e) => e.date === iso(d));
 
-  // semana corrente (19–25/07)
-  const weekDays = Array.from({ length: 7 }, (_, i) => 19 + i);
+  function shiftMonth(delta: number) {
+    const next = new Date(year, month + delta, 1);
+    setMonth(next.getMonth());
+    setYear(next.getFullYear());
+  }
+
+  // semana corrente (domingo a sábado)
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  const weekDates = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d;
+  });
+  const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   return (
     <div>
@@ -69,11 +83,11 @@ export default function CalendarPage() {
       {view === "mensal" ? (
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <button onClick={() => setMonth((m) => Math.max(0, m - 1))} className="rounded-xl p-2 text-muted hover:bg-white/5" aria-label="Mês anterior">
+            <button onClick={() => shiftMonth(-1)} className="rounded-xl p-2 text-muted hover:bg-white/5" aria-label="Mês anterior">
               <ChevronLeft size={18} />
             </button>
             <h2 className="text-lg font-bold">{MONTHS[month]} {year}</h2>
-            <button onClick={() => setMonth((m) => Math.min(11, m + 1))} className="rounded-xl p-2 text-muted hover:bg-white/5" aria-label="Próximo mês">
+            <button onClick={() => shiftMonth(1)} className="rounded-xl p-2 text-muted hover:bg-white/5" aria-label="Próximo mês">
               <ChevronRight size={18} />
             </button>
           </div>
@@ -108,15 +122,18 @@ export default function CalendarPage() {
         </Card>
       ) : (
         <Card>
-          <SectionTitle>Semana de 19 a 25 de julho</SectionTitle>
+          <SectionTitle>
+            Semana de {weekDates[0].getDate()}/{String(weekDates[0].getMonth() + 1).padStart(2, "0")} a {weekDates[6].getDate()}/{String(weekDates[6].getMonth() + 1).padStart(2, "0")}
+          </SectionTitle>
           <div className="grid gap-3 md:grid-cols-7">
-            {weekDays.map((d, i) => {
-              const evs = eventsOf(d);
-              const isToday = iso(d) === today;
+            {weekDates.map((d, i) => {
+              const dIso = isoOf(d);
+              const evs = calendarEvents.filter((e) => e.date === dIso);
+              const isToday = dIso === today;
               return (
-                <div key={d} className={cn("rounded-2xl border p-3", isToday ? "border-secondary/50 bg-primary/10" : "border-white/5 bg-surface/50")}>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-faint">{WEEKDAYS[(i + 0) % 7]}</p>
-                  <p className={cn("text-xl font-bold tabular-nums", isToday && "text-secondary")}>{d}</p>
+                <div key={dIso} className={cn("rounded-2xl border p-3", isToday ? "border-secondary/50 bg-primary/10" : "border-white/5 bg-surface/50")}>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-faint">{WEEKDAYS[i % 7]}</p>
+                  <p className={cn("text-xl font-bold tabular-nums", isToday && "text-secondary")}>{d.getDate()}</p>
                   <div className="mt-2 space-y-1.5">
                     {evs.length === 0 && <p className="text-[11px] text-faint">Livre</p>}
                     {evs.map((e) => (
@@ -135,6 +152,11 @@ export default function CalendarPage() {
 
       <Card className="mt-6">
         <SectionTitle>Próximos compromissos</SectionTitle>
+        {calendarEvents.filter((e) => e.date >= today).length === 0 && (
+          <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-8 text-center text-sm text-faint">
+            Nenhum compromisso agendado — cadastre CBs, treinos e reuniões para vê-los aqui.
+          </p>
+        )}
         <ul className="divide-y divide-white/5">
           {calendarEvents.filter((e) => e.date >= today).slice(0, 6).map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">

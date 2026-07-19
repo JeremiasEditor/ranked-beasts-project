@@ -95,12 +95,24 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <SectionTitle>Evolução de Elo 2v2 — 16 semanas</SectionTitle>
-          <TrendArea data={p.eloHistory} xKey="week" yKey="elo2v2" name="Elo 2v2" height={230} />
+          <SectionTitle>Evolução de Elo 2v2</SectionTitle>
+          {p.eloHistory.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-16 text-center text-sm text-faint">
+              Sem histórico de elo ainda — os dados semanais aparecem aqui.
+            </p>
+          ) : (
+            <TrendArea data={p.eloHistory} xKey="week" yKey="elo2v2" name="Elo 2v2" height={230} />
+          )}
         </Card>
         <Card>
           <SectionTitle>Win Rate semanal</SectionTitle>
-          <TrendLine data={p.eloHistory} xKey="week" series={[{ key: "winRate", name: "Win Rate (%)", color: "#0891b2" }]} height={230} />
+          {p.eloHistory.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-16 text-center text-sm text-faint">
+              Sem histórico semanal ainda.
+            </p>
+          ) : (
+            <TrendLine data={p.eloHistory} xKey="week" series={[{ key: "winRate", name: "Win Rate (%)", color: "#0891b2" }]} height={230} />
+          )}
         </Card>
       </div>
 
@@ -108,6 +120,12 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         {/* Últimas partidas */}
         <Card className="lg:col-span-2">
           <SectionTitle>Últimas partidas e adversários</SectionTitle>
+          {p.recentMatches.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-12 text-center text-sm text-faint">
+              Nenhuma partida registrada ainda.
+            </p>
+          )}
+          {p.recentMatches.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
@@ -141,6 +159,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               </tbody>
             </table>
           </div>
+          )}
         </Card>
 
         {/* Perfil competitivo */}
@@ -154,6 +173,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               <p className="mb-1 flex items-center gap-1.5 font-semibold text-ink">
                 <Scale size={13} className="text-secondary" /> Temporadas
               </p>
+              {p.seasonStats.length === 0 && <p className="mt-1 text-faint">Nenhuma temporada registrada ainda.</p>}
               {p.seasonStats.map((s) => {
                 const season = seasons.find((x) => x.id === s.seasonId);
                 return (
@@ -196,6 +216,11 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         {/* Comentários do líder */}
         <Card>
           <SectionTitle>Comentários internos do líder</SectionTitle>
+          {p.leaderComments.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-8 text-center text-sm text-faint">
+              Nenhum comentário ainda.
+            </p>
+          )}
           <ul className="space-y-3">
             {p.leaderComments.map((c, i) => (
               <li key={i} className="rounded-2xl border border-white/5 bg-surface/60 p-3">

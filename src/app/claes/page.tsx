@@ -18,7 +18,8 @@ export default function ClansPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {clans.map((clan) => {
-          const wr = (clan.wins / (clan.wins + clan.losses)) * 100;
+          const games = clan.wins + clan.losses;
+          const wr = games === 0 ? 0 : (clan.wins / games) * 100;
           return (
             <Card key={clan.id} glow={clan.isOurs} className="float-in relative overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${clan.color}, transparent)` }} />
@@ -76,9 +77,8 @@ export default function ClansPage() {
 
       <Card className="mt-6">
         <SectionTitle>Histórico entre temporadas</SectionTitle>
-        <p className="text-sm text-muted">
-          O Ranked Beasts terminou a Temporada 6 em 2º lugar (1698 pts) e lidera a Temporada 7 com 1840 pts.
-          O maior rival direto é o <span className="font-semibold text-ink">Void Reapers</span> — confronto direto: 3 vitórias e 2 derrotas nos últimos 5 encontros.
+        <p className="text-sm text-faint">
+          Cadastre os clãs adversários e registre as CBs — o histórico de confrontos diretos entre temporadas será montado aqui automaticamente.
         </p>
       </Card>
     </div>

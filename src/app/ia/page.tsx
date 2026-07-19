@@ -24,8 +24,8 @@ type ColumnId = "pool" | "team" | "reserves";
 
 export default function IaPage() {
   // ————— parâmetros de entrada —————
-  const [mode, setMode] = useState<CbMode>(NEXT_CB.mode);
-  const [saldoCap, setSaldoCap] = useState(NEXT_CB.saldo);
+  const [mode, setMode] = useState<CbMode>(NEXT_CB?.mode ?? "3v3");
+  const [saldoCap, setSaldoCap] = useState(NEXT_CB?.saldo ?? 300);
   const [teamSize, setTeamSize] = useState(3);
   const [reserveSize, setReserveSize] = useState(2);
   const [allowMaybe, setAllowMaybe] = useState(false);

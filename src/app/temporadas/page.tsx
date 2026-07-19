@@ -47,6 +47,11 @@ export default function SeasonsPage() {
               <div className="mt-5 grid gap-6 lg:grid-cols-2">
                 <div>
                   <SectionTitle>Regras da temporada</SectionTitle>
+                  {s.rules.length === 0 && (
+                    <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-8 text-center text-sm text-faint">
+                      Nenhuma regra cadastrada ainda.
+                    </p>
+                  )}
                   <ul className="space-y-1.5 text-sm text-muted">
                     {s.rules.map((r, i) => (
                       <li key={i} className="flex items-start gap-2 rounded-xl bg-surface/60 px-3 py-2">

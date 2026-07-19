@@ -140,10 +140,15 @@ export default function PlayersPage() {
                         <span className="hidden xl:inline-flex"><WeaponTag name={p.secondaryWeapon} /></span>
                       </div>
                     </td>
-                    <td className={cn("px-4 py-3 font-semibold tabular-nums", winRate(p) >= 60 ? "text-success" : winRate(p) < 45 ? "text-danger" : "")}>
-                      {fmtPct(winRate(p))}
+                    <td
+                      className={cn(
+                        "px-4 py-3 font-semibold tabular-nums",
+                        p.wins + p.losses === 0 ? "text-faint" : winRate(p) >= 60 ? "text-success" : winRate(p) < 45 ? "text-danger" : ""
+                      )}
+                    >
+                      {p.wins + p.losses === 0 ? "—" : fmtPct(winRate(p))}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{fmtKd(kd(p))}</td>
+                    <td className="px-4 py-3 tabular-nums">{p.stocksTaken + p.stocksLost === 0 ? "—" : fmtKd(kd(p))}</td>
                     <td className="px-4 py-3 tabular-nums text-muted">{p.cbs}</td>
                     <td className="px-4 py-3">
                       <Tip label={p.dqs === 0 ? "Nenhuma desqualificação" : `${p.dqs} DQs acumulados na carreira`}>

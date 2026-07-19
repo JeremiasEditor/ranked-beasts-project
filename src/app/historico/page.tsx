@@ -59,6 +59,11 @@ export default function HistoryPage() {
     <div>
       <PageHeader title="Histórico" subtitle="Linha do tempo completa do clã — CBs, torneios, custos, anúncios e movimentações" />
       <Card>
+        {entries.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-16 text-center text-sm text-faint">
+            O histórico está vazio — CBs, torneios, mudanças de custo e anúncios aparecerão aqui automaticamente.
+          </p>
+        )}
         <ol className="relative ml-2 space-y-5 border-l border-edge/50 pl-6">
           {entries.map((e, i) => (
             <li key={i} className="float-in relative" style={{ animationDelay: `${Math.min(i * 40, 400)}ms` }}>

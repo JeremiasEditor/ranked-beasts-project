@@ -39,8 +39,8 @@ export default function SettingsPage() {
           <div className="space-y-3 text-sm">
             <Field label="Nome do clã" value="Ranked Beasts" />
             <Field label="Tag" value="RB" />
-            <Field label="Líder" value="Ayuto" />
-            <Field label="Co-líder" value="Kitui" />
+            <Field label="Líder" value="" />
+            <Field label="Co-líder" value="" />
             <div>
               <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted">Cor do clã</p>
               <div className="flex gap-2">
@@ -88,8 +88,8 @@ export default function SettingsPage() {
           <span className="flex items-center gap-2"><Bot size={14} className="text-secondary" /> Bot do Discord</span>
         </SectionTitle>
         <div className="mb-4 flex items-center gap-2">
-          <Badge className="border-success/30 bg-success/10 text-success">● Conectado</Badge>
-          <span className="text-xs text-faint">Servidor: Ranked Beasts · 42 membros</span>
+          <Badge className="border-warning/30 bg-warning/10 text-warning">○ Não conectado</Badge>
+          <span className="text-xs text-faint">Conecte o bot ao servidor do clã para habilitar os comandos</span>
         </div>
         <div className="grid gap-2 md:grid-cols-2">
           {BOT_COMMANDS.map(([cmd, desc]) => (

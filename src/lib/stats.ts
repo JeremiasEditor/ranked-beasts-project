@@ -32,7 +32,7 @@ export function fmtDateShort(iso: string): string {
   return `${d}/${m}`;
 }
 
-export function daysUntil(iso: string, from = new Date("2026-07-19")): number {
+export function daysUntil(iso: string, from = new Date()): number {
   const target = new Date(iso + "T00:00:00");
   return Math.max(0, Math.ceil((target.getTime() - from.getTime()) / 86400000));
 }

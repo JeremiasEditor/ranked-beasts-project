@@ -196,7 +196,7 @@ export function generateRosters(pool: Player[], input: RosterInput, topN = 4): R
         players: combo,
         reserves: [],
         saldo,
-        efficiency: Math.min(99, Math.round((total / ceiling) * 100)),
+        efficiency: ceiling <= 0 ? 0 : Math.min(99, Math.round((total / ceiling) * 100)),
         avgWinRate: combo.reduce((s, p) => s + winRate(p), 0) / combo.length,
         avgKd: combo.reduce((s, p) => s + kd(p), 0) / combo.length,
         synergyBonus: syn,

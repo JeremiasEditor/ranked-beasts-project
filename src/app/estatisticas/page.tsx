@@ -60,7 +60,8 @@ function Overview() {
   const active = players.filter((p) => p.role !== "banido");
   const totalWins = active.reduce((s, p) => s + p.wins, 0);
   const totalLosses = active.reduce((s, p) => s + p.losses, 0);
-  const wr = (totalWins / (totalWins + totalLosses)) * 100;
+  const totalGames = totalWins + totalLosses;
+  const wr = totalGames === 0 ? 0 : (totalWins / totalGames) * 100;
 
   const weaponCount = new Map<string, number>();
   for (const p of active) weaponCount.set(p.mainWeapon, (weaponCount.get(p.mainWeapon) ?? 0) + 1);
@@ -74,16 +75,20 @@ function Overview() {
     .sort((a, b) => b.cost - a.cost)
     .map((p) => ({ name: p.nickname, custo: p.cost }));
 
-  const evolution = active[0].eloHistory.map((_, i) => ({
-    week: active[0].eloHistory[i].week,
-    "Win Rate": Math.round(active.reduce((s, p) => s + p.eloHistory[i].winRate, 0) / active.length),
-  }));
+  const historyWeeks = active[0]?.eloHistory ?? [];
+  const evolution = historyWeeks.map((_, i) => {
+    const withHistory = active.filter((p) => p.eloHistory[i]);
+    return {
+      week: historyWeeks[i].week,
+      "Win Rate": Math.round(withHistory.reduce((s, p) => s + p.eloHistory[i].winRate, 0) / Math.max(1, withHistory.length)),
+    };
+  });
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Win Rate" value={fmtPct(wr)} hint={`${totalWins} vitórias`} tone="success" icon={<Trophy size={16} />} />
-        <StatCard label="Loss Rate" value={fmtPct(100 - wr)} hint={`${totalLosses} derrotas`} tone="danger" icon={<Swords size={16} />} />
+        <StatCard label="Win Rate" value={totalGames === 0 ? "—" : fmtPct(wr)} hint={`${totalWins} vitórias`} tone="success" icon={<Trophy size={16} />} />
+        <StatCard label="Loss Rate" value={totalGames === 0 ? "—" : fmtPct(100 - wr)} hint={`${totalLosses} derrotas`} tone="danger" icon={<Swords size={16} />} />
         <StatCard label="Média de custo" value={(active.reduce((s, p) => s + p.cost, 0) / active.length).toFixed(0)} hint="jogadores ativos" icon={<Medal size={16} />} />
         <StatCard label="Média de elo 2v2" value={Math.round(active.reduce((s, p) => s + p.elo2v2, 0) / active.length)} icon={<Crown size={16} />} />
       </div>
@@ -94,7 +99,13 @@ function Overview() {
         </Card>
         <Card>
           <SectionTitle>Win Rate do clã por semana</SectionTitle>
-          <TrendLine data={evolution} xKey="week" series={[{ key: "Win Rate", name: "Win Rate (%)" }]} height={220} />
+          {evolution.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-edge/60 px-4 py-16 text-center text-sm text-faint">
+              Sem histórico semanal ainda — registre CBs para acompanhar a evolução.
+            </p>
+          ) : (
+            <TrendLine data={evolution} xKey="week" series={[{ key: "Win Rate", name: "Win Rate (%)" }]} height={220} />
+          )}
         </Card>
       </div>
       <Card>
@@ -228,10 +239,10 @@ function HallOfFame() {
     {
       title: "Melhor temporada",
       icon: <Medal size={18} />,
-      player: top((p) => Math.max(...p.seasonStats.map((s) => s.wins - s.losses))),
+      player: top((p) => Math.max(0, ...p.seasonStats.map((s) => s.wins - s.losses))),
       value: (p: Player) => {
         const best = [...p.seasonStats].sort((x, y) => y.wins - y.losses - (x.wins - x.losses))[0];
-        return `${best.wins}V-${best.losses}D na T7`;
+        return best ? `${best.wins}V-${best.losses}D` : "sem temporadas registradas";
       },
     },
   ];

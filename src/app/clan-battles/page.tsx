@@ -21,6 +21,11 @@ export default function ClanBattlesPage() {
 
       <SectionTitle>Próximas</SectionTitle>
       <div className="mb-8 grid gap-4">
+        {upcoming.length === 0 && (
+          <Card>
+            <p className="py-6 text-center text-sm text-faint">Nenhuma CB agendada — clique em &quot;Cadastrar CB&quot; para criar a próxima.</p>
+          </Card>
+        )}
         {upcoming.map((cb) => {
           const opp = clanById(cb.opponentClanId);
           return (
@@ -47,6 +52,11 @@ export default function ClanBattlesPage() {
 
       <SectionTitle>Realizadas</SectionTitle>
       <div className="grid gap-4">
+        {past.length === 0 && (
+          <Card>
+            <p className="py-6 text-center text-sm text-faint">Nenhuma CB realizada ainda — os resultados registrados aparecem aqui.</p>
+          </Card>
+        )}
         {past.map((cb) => {
           const opp = clanById(cb.opponentClanId);
           return (
