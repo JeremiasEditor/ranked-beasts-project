@@ -26,9 +26,10 @@ export type Availability =
   | "ausente"
   | "nao_respondeu";
 
-export type Cost = 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 110;
+// 10 faixas de custo do Coliseu
+export type Cost = 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110;
 
-export const COSTS: Cost[] = [20, 30, 40, 50, 60, 70, 80, 90, 110];
+export const COSTS: Cost[] = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110];
 
 export interface CostChange {
   date: string; // ISO
@@ -122,7 +123,32 @@ export interface Season {
   standings: { clanId: string; points: number; wins: number; losses: number }[];
 }
 
-export type CbMode = "4v4" | "3v3" | "2v2" | "1v1" | "Mista";
+// Modos oficiais do Coliseu
+export type CbMode =
+  | "CB 4x4"
+  | "CB 3x3"
+  | "CB 2x2"
+  | "2v2 Clássico"
+  | "2v2 Revezamento"
+  | "2v2 Equipe"
+  | "Stock CB"
+  | "1v1 de Custo"
+  | "Kung Foot";
+
+export const CB_MODES: { mode: CbMode; teamSize: number; hint: string }[] = [
+  { mode: "CB 4x4", teamSize: 4, hint: "1v1 entre equipes — troca após perder as 3 stocks" },
+  { mode: "CB 3x3", teamSize: 3, hint: "1v1 entre equipes — troca após perder as 3 stocks" },
+  { mode: "CB 2x2", teamSize: 2, hint: "1v1 entre equipes — troca após perder as 3 stocks" },
+  { mode: "2v2 Clássico", teamSize: 2, hint: "Formato igual ao ranked 2v2" },
+  { mode: "2v2 Revezamento", teamSize: 3, hint: "Sempre trocando um jogador" },
+  { mode: "2v2 Equipe", teamSize: 4, hint: "Duas duplas jogando pelo mesmo clã" },
+  { mode: "Stock CB", teamSize: 4, hint: "Rotação por stock — saldo definido diariamente" },
+  { mode: "1v1 de Custo", teamSize: 1, hint: "1v1 entre jogadores do mesmo custo" },
+  { mode: "Kung Foot", teamSize: 2, hint: "5 minutos fixos · 25% de dano" },
+];
+
+// Modos em que a ordem obrigatória (menor → maior custo) NÃO se aplica
+export const MODES_SEM_ORDEM: CbMode[] = ["Stock CB", "1v1 de Custo"];
 
 export interface ClanBattle {
   id: string;
@@ -190,7 +216,9 @@ export interface RosterInput {
   teamSize: number;
   reserveSize: number;
   specialRules: {
-    maxHighCost: number | null; // máx. de jogadores com custo >= 90
+    // Regra geral do Coliseu: máx. 1 jogador de custo ≥ 70
+    // (exceção: 2 jogadores de custo exatamente 70)
+    limiteCaros: boolean;
     maxDqsPerPlayer: number | null;
     allowMaybe: boolean; // permitir disponibilidade "talvez"
     requiredPlayerIds: string[];

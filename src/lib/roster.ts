@@ -2,6 +2,14 @@ import { clanBattles } from "./data";
 import { kd, winRate } from "./stats";
 import type { Player, RosterInput, RosterOption, RuleIssue, ScoredPlayer } from "./types";
 
+// Regra geral dos elencos: máx. 1 jogador de custo ≥ 70;
+// exceção: permitido 2 jogadores de custo exatamente 70.
+export function violatesLimiteCaros(team: Player[]): boolean {
+  const caros = team.filter((p) => p.cost >= 70);
+  if (caros.length <= 1) return false;
+  return !(caros.length === 2 && caros.every((p) => p.cost === 70));
+}
+
 // ————————————————————————————————————————————————
 // Sinergia: pares que já jogaram juntos em CBs vencidas ganham bônus.
 // ————————————————————————————————————————————————
@@ -102,14 +110,31 @@ export function validateRoster(
   else issues.push({ level: "ok", message: `Titulares completos (${input.teamSize})` });
 
   if (reserves.length < input.reserveSize)
-    issues.push({ level: "warning", message: `Reservas insuficientes: ${reserves.length}/${input.reserveSize} (regra da temporada)` });
+    issues.push({ level: "warning", message: `Reservas insuficientes: ${reserves.length}/${input.reserveSize} — nesta temporada, reservas = nº de titulares` });
   else issues.push({ level: "ok", message: `Reservas ok (${reserves.length}/${input.reserveSize})` });
 
-  const { maxHighCost, maxDqsPerPlayer, allowMaybe } = input.specialRules;
-  if (maxHighCost !== null) {
-    const high = team.filter((p) => p.cost >= 90);
-    if (high.length > maxHighCost)
-      issues.push({ level: "error", message: `Regra semanal: máx. ${maxHighCost} jogador(es) custo ≥ 90 — há ${high.length} (${high.map((p) => p.nickname).join(", ")})` });
+  const { limiteCaros, maxDqsPerPlayer, allowMaybe } = input.specialRules;
+  if (limiteCaros) {
+    const caros = team.filter((p) => p.cost >= 70);
+    if (violatesLimiteCaros(team))
+      issues.push({
+        level: "error",
+        message: `Regra do Coliseu: máx. 1 jogador de custo ≥ 70 (exceção: 2 de exatamente 70) — há ${caros.length} (${caros.map((p) => `${p.nickname} ${p.cost}`).join(", ")})`,
+      });
+    else if (caros.length === 2)
+      issues.push({ level: "ok", message: "Exceção aplicada: 2 jogadores de custo exatamente 70" });
+  }
+
+  // Reserva só entra com custo igual ou menor ao do substituído —
+  // reserva mais cara que todos os titulares nunca poderá entrar.
+  if (team.length > 0) {
+    const maxTitular = Math.max(...team.map((p) => p.cost));
+    for (const r of reserves)
+      if (r.cost > maxTitular)
+        issues.push({
+          level: "warning",
+          message: `${r.nickname} (custo ${r.cost}) não pode substituir ninguém — reserva só entra com custo ≤ ao do substituído (maior titular: ${maxTitular})`,
+        });
   }
   if (maxDqsPerPlayer !== null) {
     for (const p of team)
@@ -182,7 +207,7 @@ export function generateRosters(pool: Player[], input: RosterInput, topN = 4): R
     if (required.size > 0 && ![...required].every((id) => combo.some((p) => p.id === id))) continue;
     const saldo = combo.reduce((s, p) => s + p.cost, 0);
     if (saldo > input.saldoCap) continue;
-    if (specialRules.maxHighCost !== null && combo.filter((p) => p.cost >= 90).length > specialRules.maxHighCost) continue;
+    if (specialRules.limiteCaros && violatesLimiteCaros(combo)) continue;
 
     const base = combo.reduce((s, p) => s + (scored.get(p.id)?.score ?? 0), 0);
     const syn = teamSynergy(combo.map((p) => p.id));
@@ -212,8 +237,10 @@ export function generateRosters(pool: Player[], input: RosterInput, topN = 4): R
   const top = results.slice(0, topN).map((r, i) => {
     const chosen = new Set(r.option.players.map((p) => p.id));
     const remainingBudget = input.saldoCap - r.option.saldo;
+    // reserva só entra com custo ≤ ao do substituído; acima do maior titular nunca entra
+    const maxTitular = Math.max(...r.option.players.map((p) => p.cost));
     const reserves = eligible
-      .filter((p) => !chosen.has(p.id))
+      .filter((p) => !chosen.has(p.id) && p.cost <= maxTitular)
       .sort((a, b) => {
         // reserva ideal: maior score que ainda caiba numa troca típica
         const sa = (scored.get(a.id)?.score ?? 0) + (a.availability === "confirmado" ? 0.05 : 0);

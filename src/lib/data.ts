@@ -96,7 +96,14 @@ export const seasons: Season[] = [
     startDate: "2026-07-19",
     endDate: "2026-12-31",
     status: "ativa",
-    rules: [],
+    rules: [
+      "Saldo máximo definido semanalmente na agenda (Stock CB: definido diariamente)",
+      "Máx. 1 jogador de custo ≥ 70 por elenco (exceção: 2 jogadores de exatamente 70)",
+      "Reservas: mesma quantidade do elenco principal",
+      "Reserva só entra com custo igual ou menor ao do jogador substituído",
+      "Ordem de jogo obrigatória: do menor para o maior custo (exceto Stock CB e 1v1 de Custo)",
+      "Desempate da tabela: menos DQs → vitórias em confronto direto",
+    ],
     standings: [],
   },
 ];

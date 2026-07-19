@@ -68,7 +68,7 @@ export default function DashboardPage() {
       {/* Cards rápidos */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Jogadores" value={titulares.length} hint={`${active.length} no clã`} icon={<Users size={16} />} />
-        <StatCard label="Reservas" value={reservas.length} hint="definidas por CB" icon={<ShieldCheck size={16} />} />
+        <StatCard label="Reservas" value={reservas.length} hint="= nº de titulares por CB" icon={<ShieldCheck size={16} />} />
         <StatCard label="DQ da semana" value={weekDqs} hint="Meta: zero" icon={<AlertTriangle size={16} />} tone={weekDqs === 0 ? "success" : "danger"} />
         <StatCard label="Win Rate geral" value={totalGames === 0 ? "—" : fmtPct(overallWr)} hint={totalGames === 0 ? "sem partidas ainda" : `${totalWins}V · ${totalLosses}D`} icon={<TrendingUp size={16} />} tone="primary" />
         <StatCard label="Média de custo" value={avgCost.toFixed(0)} hint="por jogador ativo" icon={<Coins size={16} />} />

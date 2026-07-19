@@ -18,19 +18,27 @@ import { AvailabilityBadge, Avatar, Badge, Card, EmptyState, PageHeader, Section
 import { NEXT_CB, players } from "@/lib/data";
 import { generateRosters, validateRoster } from "@/lib/roster";
 import { fmtKd, fmtPct, kd, winRate } from "@/lib/stats";
-import type { CbMode, Player, RosterInput, RosterOption } from "@/lib/types";
+import { CB_MODES, MODES_SEM_ORDEM, type CbMode, type Player, type RosterInput, type RosterOption } from "@/lib/types";
 
 type ColumnId = "pool" | "team" | "reserves";
 
 export default function IaPage() {
   // ————— parâmetros de entrada —————
-  const [mode, setMode] = useState<CbMode>(NEXT_CB?.mode ?? "3v3");
-  const [saldoCap, setSaldoCap] = useState(NEXT_CB?.saldo ?? 300);
+  const [mode, setMode] = useState<CbMode>(NEXT_CB?.mode ?? "CB 3x3");
+  const [saldoCap, setSaldoCap] = useState(NEXT_CB?.saldo ?? 200);
   const [teamSize, setTeamSize] = useState(3);
-  const [reserveSize, setReserveSize] = useState(2);
+  // Regra da temporada: reservas = mesma quantidade do elenco principal
+  const [reserveSize, setReserveSize] = useState(3);
   const [allowMaybe, setAllowMaybe] = useState(false);
-  const [maxHighCost, setMaxHighCost] = useState<number | null>(1);
+  const [limiteCaros, setLimiteCaros] = useState(true);
   const [maxDqs, setMaxDqs] = useState<number | null>(null);
+
+  function selectMode(m: CbMode) {
+    setMode(m);
+    const size = CB_MODES.find((x) => x.mode === m)?.teamSize ?? 3;
+    setTeamSize(size);
+    setReserveSize(size); // reservas = nº de titulares
+  }
 
   // ————— resultado do gerador —————
   const [options, setOptions] = useState<RosterOption[] | null>(null);
@@ -52,9 +60,9 @@ export default function IaPage() {
       saldoCap,
       teamSize,
       reserveSize,
-      specialRules: { maxHighCost, maxDqsPerPlayer: maxDqs, allowMaybe, requiredPlayerIds: [], excludedPlayerIds: [] },
+      specialRules: { limiteCaros, maxDqsPerPlayer: maxDqs, allowMaybe, requiredPlayerIds: [], excludedPlayerIds: [] },
     }),
-    [mode, saldoCap, teamSize, reserveSize, maxHighCost, maxDqs, allowMaybe]
+    [mode, saldoCap, teamSize, reserveSize, limiteCaros, maxDqs, allowMaybe]
   );
 
   const team = columns.team.map((id) => players.find((p) => p.id === id)!).filter(Boolean);
@@ -123,21 +131,23 @@ export default function IaPage() {
       <Card className="float-in">
         <SectionTitle>Parâmetros da semana</SectionTitle>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Field label="Modo">
-            <div className="flex gap-1 rounded-2xl border border-white/5 bg-surface p-1">
-              {(["1v1", "2v2", "3v3", "4v4", "Mista"] as CbMode[]).map((m) => (
+          <Field label="Modo da semana">
+            <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/5 bg-surface p-1">
+              {CB_MODES.map((m) => (
                 <button
-                  key={m}
-                  onClick={() => setMode(m)}
+                  key={m.mode}
+                  onClick={() => selectMode(m.mode)}
+                  title={m.hint}
                   className={cn(
-                    "flex-1 rounded-xl px-2 py-1.5 text-xs font-semibold transition-colors",
-                    mode === m ? "bg-primary text-white" : "text-muted hover:text-ink"
+                    "rounded-xl px-1.5 py-1.5 text-[11px] font-semibold transition-colors",
+                    mode === m.mode ? "bg-primary text-white" : "text-muted hover:text-ink"
                   )}
                 >
-                  {m}
+                  {m.mode}
                 </button>
               ))}
             </div>
+            <p className="mt-1.5 text-[11px] text-faint">{CB_MODES.find((m) => m.mode === mode)?.hint}</p>
           </Field>
           <Field label={`Saldo máximo: ${saldoCap}`}>
             <input
@@ -159,7 +169,7 @@ export default function IaPage() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Toggle checked={allowMaybe} onChange={setAllowMaybe} label='Permitir "talvez" / sem resposta' />
-          <Toggle checked={maxHighCost !== null} onChange={(v) => setMaxHighCost(v ? 1 : null)} label="Máx. 1 jogador custo ≥ 90 (regra da temporada)" />
+          <Toggle checked={limiteCaros} onChange={setLimiteCaros} label="Regra do Coliseu: máx. 1 custo ≥ 70 (exceção: 2 de 70)" />
           <Toggle checked={maxDqs !== null} onChange={(v) => setMaxDqs(v ? 3 : null)} label="Bloquear jogadores com mais de 3 DQs" />
           <button
             onClick={generate}
@@ -262,6 +272,14 @@ export default function IaPage() {
                   </p>
                 )}
 
+                {!MODES_SEM_ORDEM.includes(mode) && opt.players.length > 1 && (
+                  <p className="mt-2 rounded-xl border border-white/5 bg-surface/60 px-3 py-2 text-xs text-muted">
+                    <span className="font-semibold uppercase tracking-wider text-faint">Ordem de jogo: </span>
+                    {[...opt.players].sort((a, b) => a.cost - b.cost).map((p) => `${p.nickname} (${p.cost})`).join(" → ")}
+                    <span className="text-faint"> — obrigatória do menor para o maior custo</span>
+                  </p>
+                )}
+
                 <button
                   onClick={() => applyOption(opt)}
                   className="mt-4 w-full rounded-2xl border border-primary/40 bg-primary/10 py-2.5 text-sm font-semibold text-secondary transition-colors hover:bg-primary/25"
@@ -290,7 +308,7 @@ export default function IaPage() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Column id="pool" title="Disponíveis" subtitle="Pool do clã" ids={columns.pool} />
             <Column id="team" title={`Titulares (${columns.team.length}/${teamSize})`} subtitle={`Modo ${mode}`} ids={columns.team} accent />
-            <Column id="reserves" title={`Reservas (${columns.reserves.length}/${reserveSize})`} subtitle="Entram em caso de ausência" ids={columns.reserves} />
+            <Column id="reserves" title={`Reservas (${columns.reserves.length}/${reserveSize})`} subtitle="Entram em DQ — só com custo ≤ ao do substituído" ids={columns.reserves} />
           </div>
           <DragOverlay>{dragging && <PlayerChip player={dragging} overlay />}</DragOverlay>
         </DndContext>

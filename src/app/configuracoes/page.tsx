@@ -74,13 +74,16 @@ export default function SettingsPage() {
         <SectionTitle>
           <span className="flex items-center gap-2"><Coins size={14} className="text-warning" /> Sistema de custos</span>
         </SectionTitle>
-        <p className="mb-3 text-sm text-muted">Escala oficial de custos usada pelo validador e pelo gerador de elenco:</p>
+        <p className="mb-3 text-sm text-muted">As 10 faixas de custo do Coliseu, usadas pelo validador e pelo gerador de elenco:</p>
         <div className="flex flex-wrap gap-2">
           {COSTS.map((c) => (
             <Badge key={c} className="border-primary/30 bg-primary/10 px-3 py-1 text-sm font-bold tabular-nums text-secondary">{c}</Badge>
           ))}
         </div>
-        <p className="mt-3 text-xs text-faint">Reavaliação mensal automática sugerida pela IA com base em win rate, elo e consistência — o líder aprova cada mudança.</p>
+        <p className="mt-3 text-xs text-faint">
+          Custo inicial definido pelo Streamer; ajustes discutidos pelos ADMs com a Equipe Coliseum, Líderes e Co-líderes.
+          Após definido oficialmente, o custo só muda em caso de Jogador em Ascensão.
+        </p>
       </Card>
 
       <Card>
